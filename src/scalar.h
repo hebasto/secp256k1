@@ -54,10 +54,12 @@ static void secp256k1_scalar_cadd_bit(secp256k1_scalar *r, unsigned int bit, int
 /** Multiply two scalars (modulo the group order). */
 static void secp256k1_scalar_mul(secp256k1_scalar *r, const secp256k1_scalar *a, const secp256k1_scalar *b);
 
-/** Compute the inverse of a scalar (modulo the group order). */
+/** Compute the inverse of a scalar (modulo the group order).
+ *  If a is zero, the result is zero as well. */
 static void secp256k1_scalar_inverse(secp256k1_scalar *r, const secp256k1_scalar *a);
 
-/** Compute the inverse of a scalar (modulo the group order), without constant-time guarantee. */
+/** Compute the inverse of a scalar (modulo the group order), without constant-time guarantee.
+ *  If a is zero, the result is zero as well. */
 static void secp256k1_scalar_inverse_var(secp256k1_scalar *r, const secp256k1_scalar *a);
 
 /** Compute the complement of a scalar (modulo the group order). */
