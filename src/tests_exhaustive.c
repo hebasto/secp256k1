@@ -74,11 +74,18 @@ static void test_exhaustive_scalar(void) {
 
     CHECK(secp256k1_scalar_check_overflow(&overflowed) == 1);
     for (i = 0; i < EXHAUSTIVE_TEST_ORDER; i++) {
-        secp256k1_scalar s;
+        secp256k1_scalar s, inv, inv_var, prod;
         secp256k1_scalar_set_int(&s, i);
         CHECK(secp256k1_scalar_check_overflow(&s) == 0);
         CHECK(secp256k1_scalar_is_one(&s) == (i == 1));
         CHECK(secp256k1_scalar_is_even(&s) == (i % 2 == 0));
+        /* The inverse of zero is zero; otherwise s * (1/s) == 1. */
+        secp256k1_scalar_inverse(&inv, &s);
+        secp256k1_scalar_inverse_var(&inv_var, &s);
+        CHECK(secp256k1_scalar_eq(&inv, &inv_var));
+        secp256k1_scalar_mul(&prod, &s, &inv);
+        CHECK(secp256k1_scalar_is_zero(&inv) == (i == 0));
+        CHECK(secp256k1_scalar_is_one(&prod) == (i != 0));
         /* Add every bit that keeps the sum below the group order. */
         for (bit = 0; i + (1 << bit) < EXHAUSTIVE_TEST_ORDER; bit++) {
             secp256k1_scalar r = s, expected;
