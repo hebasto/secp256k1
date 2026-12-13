@@ -66,8 +66,11 @@ static void secp256k1_scalar_cadd_bit(secp256k1_scalar *r, unsigned int bit, int
     SECP256K1_SCALAR_VERIFY(r);
     VERIFY_CHECK(flag == 0 || flag == 1);
 
-    if (flag && bit < 32)
-        *r += ((uint32_t)1 << bit);
+    /* The shift is undefined for bit >= 32, which the VERIFY_CHECK below
+     * rules out. Exclude the never-taken branch from the coverage report. */
+    if (bit < 32) { /* GCOVR_EXCL_BR_LINE */
+        *r += ((uint32_t)flag << bit);
+    }
 
     SECP256K1_SCALAR_VERIFY(r);
     VERIFY_CHECK(bit < 32);
