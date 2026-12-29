@@ -1,5 +1,3 @@
-# TODO: rework/remove once test discovery is implemented upstream:
-# https://gitlab.kitware.com/cmake/cmake/-/issues/26920
 function(discover_tests)
   set(options "")
   set(oneValueArgs COMMAND DISCOVERY_MATCH TEST_NAME)

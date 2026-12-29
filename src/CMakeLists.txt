@@ -157,7 +157,9 @@ if(SECP256K1_BUILD_TESTS)
     add_executable(${exe_name} tests.c)
     target_link_libraries(${exe_name} secp256k1_common secp256k1_modules secp256k1_precomputed secp256k1_asm)
     target_compile_definitions(${exe_name} PRIVATE ${verify_definition} ${TEST_DEFINITIONS})
-    include(DiscoverTests)
+    if(NOT COMMAND discover_tests)
+      include(DiscoverTests)
+    endif()
     discover_tests(
       COMMAND ${exe_name}
       DISCOVERY_ARGS "--list_tests"
