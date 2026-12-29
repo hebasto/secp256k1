@@ -2,22 +2,22 @@
 # https://gitlab.kitware.com/cmake/cmake/-/issues/26920
 function(discover_tests target)
   set(options "")
-  set(oneValueArgs DISCOVERY_MATCH TEST_NAME_REPLACEMENT TEST_ARGS_REPLACEMENT)
-  set(multiValueArgs DISCOVERY_ARGS PROPERTIES)
+  set(oneValueArgs DISCOVERY_MATCH TEST_NAME TEST_ARGS)
+  set(multiValueArgs DISCOVERY_ARGS TEST_PROPERTIES)
   cmake_parse_arguments(PARSE_ARGV 1 arg "${options}" "${oneValueArgs}" "${multiValueArgs}")
 
   set(file_base ${CMAKE_CURRENT_BINARY_DIR}/${target})
   set(include_file ${file_base}_include.cmake)
 
   set(properties_content)
-  list(LENGTH arg_PROPERTIES properties_len)
+  list(LENGTH arg_TEST_PROPERTIES properties_len)
   if(properties_len GREATER "0")
     set(properties_content "      set_tests_properties(\"\${test_name}\" PROPERTIES\n")
     math(EXPR num_properties "${properties_len} / 2")
     foreach(i RANGE 0 ${num_properties} 2)
       math(EXPR value_index "${i} + 1")
-      list(GET arg_PROPERTIES ${i} name)
-      list(GET arg_PROPERTIES ${value_index} value)
+      list(GET arg_TEST_PROPERTIES ${i} name)
+      list(GET arg_TEST_PROPERTIES ${value_index} value)
       string(APPEND properties_content "        \"${name}\" \"${value}\"\n")
     endforeach()
     string(APPEND properties_content "      )\n")
@@ -40,10 +40,9 @@ function(discover_tests target)
     "else()\n"
     "  string(REPLACE \"\\n\" \";\" lines \"\${output}\")\n"
     "  foreach(line IN LISTS lines)\n"
-    "    if(line MATCHES \"${arg_DISCOVERY_MATCH}\")\n"
-    "      string(REGEX REPLACE \"${arg_DISCOVERY_MATCH}\" \"${arg_TEST_NAME_REPLACEMENT}\" test_name \"\${line}\")\n"
-    "      string(REGEX REPLACE \"${arg_DISCOVERY_MATCH}\" \"${arg_TEST_ARGS_REPLACEMENT}\" test_args \"\${line}\")\n"
-    "      separate_arguments(test_args)\n"
+    "    if(line MATCHES [=[${arg_DISCOVERY_MATCH}]=])\n"
+    "      string(REGEX REPLACE [=[${arg_DISCOVERY_MATCH}]=] [[${arg_TEST_NAME}]] test_name \"\${line}\")\n"
+    "      string(REGEX REPLACE [=[${arg_DISCOVERY_MATCH}]=] [[${arg_TEST_ARGS}]] test_args \"\${line}\")\n"
     "      add_test(\"\${test_name}\" \${launcher} \${emulator} \${runner} \${test_args})\n"
     ${properties_content}
     "    endif()\n"

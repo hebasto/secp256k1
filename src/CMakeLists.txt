@@ -159,11 +159,11 @@ if(SECP256K1_BUILD_TESTS)
     target_compile_definitions(${exe_name} PRIVATE ${verify_definition} ${TEST_DEFINITIONS})
     include(DiscoverTests)
     discover_tests(${exe_name}
-      DISCOVERY_ARGS        "--list_tests"
-      DISCOVERY_MATCH       "^\\t\\\\[ *[0-9]+\\\\] ([^ ].*)$"
-      TEST_NAME_REPLACEMENT "secp256k1.${exe_name}.\\\\1"
-      TEST_ARGS_REPLACEMENT "--target=\\\\1 --log=1"
-      PROPERTIES
+      DISCOVERY_ARGS "--list_tests"
+      DISCOVERY_MATCH "^\t\\[ *[0-9]+\\] ([^ ].*)$"
+      TEST_NAME "secp256k1.${exe_name}.\\1"
+      TEST_ARGS "--target=\\1" "--log=1"
+      TEST_PROPERTIES
         LABELS "secp256k1_${exe_name}"
     )
   endfunction()
