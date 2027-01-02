@@ -378,6 +378,108 @@ jobs:
       - *CI_SCRIPT_IN_DOCKER
       - *PRINT_LOGS
 
+  coverage_debian:
+    name: "Coverage (WIDEMUL=${{ matrix.configuration.env_vars.WIDEMUL }}, ASM=${{ matrix.configuration.env_vars.ASM }})"
+    runs-on: ubuntu-latest
+    needs: docker_cache
+
+    strategy:
+      fail-fast: false
+      matrix:
+        # No single configuration compiles all of the library code, so the
+        # coverage_report job merges the data of all of them.
+        configuration:
+          - env_vars: { WIDEMUL: 'int128', ASM: 'x86_64' }
+          - env_vars: { WIDEMUL: 'int128_struct', ASM: 'no' }
+          - env_vars: { WIDEMUL: 'int64', ASM: 'no' }
+
+    env:
+      CC: 'gcc'
+      EXTRAFLAGS: '--enable-coverage'
+      WITH_VALGRIND: 'no'
+      CTIMETESTS: 'no'
+      BENCH: 'no'
+      EXAMPLES: 'no'
+      # Coverage builds export symbols of libgcov.
+      SYMBOL_CHECK: 'no'
+
+    steps:
+      - *CHECKOUT
+
+      - name: CI script
+        env: ${{ matrix.configuration.env_vars }}
+        uses: ./.github/actions/run-in-docker-action
+        with:
+          dockerfile: ./ci/linux-debian.Dockerfile
+          scope: ${{ runner.arch }}-${{ needs.docker_cache.outputs.cache_scope }}
+          # Only the data of the test binaries is used, because ci.sh also
+          # runs the instrumented precompute_* binaries. The report is
+          # limited to the library code.
+          command: >
+            ./ci/ci.sh &&
+            gcovr
+            --gcov-suspicious-hits-threshold=140737488355330
+            --merge-mode-functions=separate
+            --exclude 'contrib/'
+            --exclude '.*/(unit_)?test'
+            --json coverage-${{ matrix.configuration.env_vars.WIDEMUL }}.json
+            --print-summary
+            src/noverify_tests-tests.gcda
+            src/exhaustive_tests-tests_exhaustive.gcda
+
+      - *PRINT_LOGS
+
+      - name: Upload coverage data
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage-${{ matrix.configuration.env_vars.WIDEMUL }}
+          path: coverage-${{ matrix.configuration.env_vars.WIDEMUL }}.json
+
+  coverage_report:
+    name: "Coverage report"
+    runs-on: ubuntu-latest
+    needs: [docker_cache, coverage_debian]
+
+    steps:
+      - *CHECKOUT
+
+      - name: Download coverage data
+        uses: actions/download-artifact@v8
+        with:
+          pattern: coverage-*
+          merge-multiple: true
+
+      - name: Merge coverage data
+        uses: ./.github/actions/run-in-docker-action
+        with:
+          dockerfile: ./ci/linux-debian.Dockerfile
+          scope: ${{ runner.arch }}-${{ needs.docker_cache.outputs.cache_scope }}
+          command: >
+            gcovr
+            --add-tracefile 'coverage-*.json'
+            --merge-mode-functions=separate
+            --markdown coverage.md
+            --html-details coverage.html
+            --html-single-page
+            --html-title 'Coverage of ${{ github.sha }}'
+            --print-summary
+
+      - name: Upload HTML report
+        id: upload
+        uses: actions/upload-artifact@v7
+        with:
+          path: coverage.html
+          # A single unzipped file can be viewed in the browser.
+          archive: false
+
+      - name: Write job summary
+        run: |
+          {
+            echo '## ➡️ [Open the annotated source code](${{ steps.upload.outputs.artifact-url }})'
+            echo
+            cat coverage.md
+          } >> "$GITHUB_STEP_SUMMARY"
+
   msan_debian:
     name: "MSan"
     runs-on: ubuntu-latest
