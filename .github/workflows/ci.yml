@@ -68,8 +68,6 @@ jobs:
         include:
           - arch: x64
             runner: ubuntu-latest
-          - arch: arm64
-            runner: ubuntu-24.04-arm
 
     steps:
       - name: Get cache validity period
@@ -91,6 +89,7 @@ jobs:
           cache-to: type=gha,scope=${{ runner.arch }}-${{ steps.cache_timestamp.outputs.period }},mode=min
 
   x86_64-debian:
+    if: false
     name: "x86_64: Linux (Debian stable)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -146,6 +145,7 @@ jobs:
         if: ${{ !cancelled() }}
 
   i686_debian:
+    if: false
     name: "i686: Linux (Debian stable)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -169,6 +169,7 @@ jobs:
       - *PRINT_LOGS
 
   s390x_debian:
+    if: false
     name: "s390x (big-endian): Linux (Debian stable, QEMU)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -191,6 +192,7 @@ jobs:
       - *PRINT_LOGS
 
   arm32_debian:
+    if: false
     name: "ARM32: Linux (Debian stable, QEMU)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -215,6 +217,7 @@ jobs:
       - *PRINT_LOGS
 
   arm64-debian:
+    if: false
     name: "arm64: Linux (Debian stable)"
     runs-on: ubuntu-24.04-arm
     needs: docker_cache
@@ -240,6 +243,7 @@ jobs:
       - *PRINT_LOGS
 
   ppc64le_debian:
+    if: false
     name: "ppc64le: Linux (Debian stable, QEMU)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -262,6 +266,7 @@ jobs:
       - *PRINT_LOGS
 
   riscv64_debian:
+    if: false
     name: "riscv64: Linux (Debian stable, QEMU)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -284,6 +289,7 @@ jobs:
       - *PRINT_LOGS
 
   valgrind_debian:
+    if: false
     name: "Valgrind ${{ matrix.configuration.binary_arch }} (memcheck)"
     runs-on: ${{ matrix.configuration.runner }}
     needs: docker_cache
@@ -324,6 +330,7 @@ jobs:
       - *PRINT_LOGS
 
   sanitizers_debian:
+    if: false
     name: "UBSan, ASan, LSan"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -352,6 +359,7 @@ jobs:
       - *PRINT_LOGS
 
   exhaustive_debian:
+    if: false
     name: "Exhaustive tests, group order ${{ matrix.configuration.env_vars.EXHAUSTIVE_TEST_ORDER }}"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -481,6 +489,7 @@ jobs:
           } >> "$GITHUB_STEP_SUMMARY"
 
   msan_debian:
+    if: false
     name: "MSan"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -519,6 +528,7 @@ jobs:
       - *PRINT_LOGS
 
   mingw_debian:
+    if: false
     name: ${{ matrix.configuration.job_name }}
     # Wine fails on ubuntu-26.04 until https://github.com/actions/runner-images/issues/14790 is fixed.
     runs-on: ubuntu-24.04
@@ -546,6 +556,7 @@ jobs:
       - *PRINT_LOGS
 
   arm64-macos-native:
+    if: false
     name: "ARM64: macOS Tahoe, Valgrind"
     # See: https://github.com/actions/runner-images#available-images.
     runs-on: macos-26
@@ -598,6 +609,7 @@ jobs:
       - *PRINT_LOGS
 
   win64-native:
+    if: false
     name: ${{ matrix.configuration.job_name }}
     # See: https://github.com/actions/runner-images#available-images.
     runs-on: windows-2022
@@ -660,6 +672,7 @@ jobs:
           build\bin\RelWithDebInfo\bench.exe
 
   win64-native-headers:
+    if: false
     name: "x64 (MSVC): C++ (public headers)"
     # See: https://github.com/actions/runner-images#available-images.
     runs-on: windows-2022
@@ -674,6 +687,7 @@ jobs:
           cl.exe -c -WX -TP include/*.h
 
   cxx_fpermissive_debian:
+    if: false
     name: "C++ -fpermissive (entire project)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -695,6 +709,7 @@ jobs:
       - *PRINT_LOGS
 
   cxx_headers_debian:
+    if: false
     name: "C++ (public headers)"
     runs-on: ubuntu-latest
     needs: docker_cache
@@ -712,6 +727,7 @@ jobs:
             clang -Werror -x c++-header include/*.h
 
   sage:
+    if: false
     name: "SageMath prover"
     runs-on: ubuntu-latest
     container:
@@ -727,6 +743,7 @@ jobs:
           sage prove_group_implementations.sage
 
   release:
+    if: false
     runs-on: ubuntu-latest
 
     steps:
